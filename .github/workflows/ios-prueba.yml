@@ -1,0 +1,69 @@
+# Fase 0 de la app nativa: ¿se puede compilar la app de iPhone y la del reloj sin tener un Mac?
+# Compila en un Mac de GitHub, hace una captura en un iPhone simulado y deja el resultado
+# (registros y captura) en la rama «ios-prueba-resultados» para poder leerlo desde fuera.
+name: iOS prueba (fase 0)
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['ios/**', '.github/workflows/ios-prueba.yml']
+permissions:
+  contents: write
+concurrency:
+  group: ios-prueba
+  cancel-in-progress: true
+jobs:
+  compilar:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar el proyecto
+        run: |
+          mkdir -p resultado
+          (xcodebuild -version; sw_vers) > resultado/entorno.txt 2>&1
+          brew install xcodegen > resultado/preparar.log 2>&1 || true
+          cd ios && xcodegen generate >> ../resultado/preparar.log 2>&1
+      - name: Compilar la app de iPhone
+        id: iphone
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          cd ios
+          xcodebuild -project MiNivel.xcodeproj -scheme MiNivel -destination "id=$UDID" -derivedDataPath build build 2>&1 | tail -150 > ../resultado/iphone.log
+      - name: Captura en el iPhone simulado
+        id: captura
+        if: steps.iphone.outcome == 'success'
+        continue-on-error: true
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/MiNivel.app
+          xcrun simctl launch "$UDID" es.minivel.app
+          sleep 10
+          xcrun simctl io "$UDID" screenshot resultado/iphone.png
+      - name: Compilar la app del reloj
+        id: reloj
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project MiNivel.xcodeproj -scheme MiNivelReloj -destination 'generic/platform=watchOS Simulator' -derivedDataPath build-reloj build 2>&1 | tail -150 > ../resultado/reloj.log
+      - name: Dejar el resultado en la rama de resultados
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "iphone: ${{ steps.iphone.outcome }}"
+            echo "captura: ${{ steps.captura.outcome }}"
+            echo "reloj: ${{ steps.reloj.outcome }}"
+          } > resultado/resumen.txt
+          mkdir /tmp/pub && cp -r resultado/. /tmp/pub/ && cd /tmp/pub
+          git init -q && git checkout -q -b ios-prueba-resultados
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Resultado de la prueba de compilación ($GITHUB_SHA)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ios-prueba-resultados
