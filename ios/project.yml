@@ -1,0 +1,37 @@
+# Prueba de la fase 0: comprobar que la app de iPhone y la del reloj se compilan sin Mac.
+# El proyecto de Xcode se genera con XcodeGen a partir de este fichero (no se guarda en el repo).
+name: MiNivel
+options:
+  bundleIdPrefix: es.minivel
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+settings:
+  base:
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  MiNivel:
+    type: application
+    platform: iOS
+    sources: [MiNivel]
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.minivel.app
+        INFOPLIST_KEY_CFBundleDisplayName: Mi Nivel
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  MiNivelReloj:
+    type: application
+    platform: watchOS
+    sources: [MiNivelReloj]
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: es.minivel.app.watchkitapp
+        INFOPLIST_KEY_CFBundleDisplayName: Mi Nivel
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
