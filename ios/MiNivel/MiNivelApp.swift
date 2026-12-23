@@ -52,6 +52,7 @@ final class Navegacion: ObservableObject {
 
 struct Raiz: View {
     @StateObject private var nav = Navegacion.compartida
+    @Environment(\.scenePhase) private var fase
     @State private var panel = UserDefaults.standard.bool(forKey: "abrirPanel")
 
     var body: some View {
@@ -64,6 +65,7 @@ struct Raiz: View {
             }
             .background(Color("Fondo").ignoresSafeArea())
             .sheet(isPresented: $panel) { Panel() }
+            .onChange(of: fase, initial: true) { if fase == .active { Task { await Sincronia.compartida.alAbrir() } } }
         } else {
             Bienvenida()
         }

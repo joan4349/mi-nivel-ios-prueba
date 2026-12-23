@@ -41,7 +41,7 @@ jobs:
           set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
           (cd ios && xcodebuild -project MiNivel.xcodeproj -scheme MiNivel -destination "id=$UDID" -derivedDataPath build build 2>&1 | tail -150 > ../resultado/simulador.log)
-          python3 -m http.server 8000 --bind 127.0.0.1 --directory pruebas > /dev/null 2>&1 &
+          python3 pruebas/servidor.py resultado/envio-ejemplo.json > /dev/null 2>&1 &
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/MiNivel.app
@@ -49,7 +49,7 @@ jobs:
           foto 0-calentar
           foto 1-bienvenida
           foto 2-web -direccion http://localhost:8000/
-          foto 3-panel -direccion http://localhost:8000/ -abrirPanel YES
+          foto 3-panel -direccion http://localhost:8000/ -abrirPanel YES -demo YES
           foto 4-sin-conexion -direccion http://localhost:8999/
           rm -f resultado/0-calentar.png
       - name: Dejar el resultado en la rama de resultados

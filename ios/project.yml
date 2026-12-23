@@ -29,7 +29,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         UIBackgroundModes: [audio]
-        NSHealthShareUsageDescription: Para enseñarte cómo has dormido y tu recuperación. Los datos se quedan en este aparato.
+        NSHealthShareUsageDescription: Para tus estadísticas y tu guía de recuperación. Los datos solo van de este aparato a tu propio NAS.
         NSCameraUsageDescription: Para hacer la foto de tu comida desde Cumbre.
         NSMicrophoneUsageDescription: Para que puedas dictar en Cumbre.
         NSPhotoLibraryAddUsageDescription: Para guardar una imagen de Cumbre en tus fotos.

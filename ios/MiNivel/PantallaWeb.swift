@@ -42,6 +42,12 @@ private struct Web: UIViewRepresentable {
         c.userContentController.addUserScript(WKUserScript(
             source: "Object.defineProperty(navigator,'standalone',{get:()=>true});window.cumbreNativa='0.1.0';",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Con la clave ya puesta en la app, el Gimnasio de la web no la vuelve a pedir.
+        if let clave = Llavero.leer(), let js = try? String(data: JSONEncoder().encode(clave), encoding: .utf8) {
+            c.userContentController.addUserScript(WKUserScript(
+                source: "if(location.origin===\(origen)&&!localStorage.getItem('mi-nivel:clave-gimnasio'))localStorage.setItem('mi-nivel:clave-gimnasio',\(js));",
+                injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        }
         let w = WKWebView(frame: .zero, configuration: c)
         w.navigationDelegate = context.coordinator
         w.uiDelegate = context.coordinator
@@ -63,6 +69,9 @@ private struct Web: UIViewRepresentable {
         }
         DispatchQueue.main.async { pantalla = nil }
     }
+
+    /// «https://host» entre comillas, para comparar en la web: la clave no se escribe en ninguna otra página.
+    private var origen: String { "'" + direccion.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "'" }
 
     private func destino(_ p: String?) -> URL {
         guard let p else { return direccion }

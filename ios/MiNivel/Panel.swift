@@ -11,7 +11,7 @@ struct Panel: View {
     var body: some View {
         NavigationStack {
             Form {
-                SeccionSalud()
+                SeccionSalud { pantalla in Navegacion.compartida.recargas += 1; Navegacion.compartida.pantalla = pantalla; cerrar() }
                 Section {
                     Toggle("Recordatorio diario", isOn: $activo)
                     if activo { DatePicker("Hora", selection: hora, displayedComponents: .hourAndMinute) }
