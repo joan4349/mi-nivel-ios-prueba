@@ -1,5 +1,5 @@
 # Compila la app en un Mac de GitHub, la prueba en un iPhone simulado y deja el instalable (Cumbre.ipa,
-# sin firmar) con las capturas y los registros en la rama «ios-prueba-resultados».
+# sin firmar) con las capturas y los registros en la rama «ios-prueba-resultados-<tipo de Mac>».
 name: Cumbre para iPhone
 on:
   workflow_dispatch:
@@ -13,7 +13,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   compilar:
-    runs-on: macos-15
+    # Dos tipos de Mac a la vez: a veces GitHub no tiene libres de uno de ellos (23-dic-2026).
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +61,7 @@ jobs:
         if: always()
         env:
           TOKEN: ${{ github.token }}
+          RAMA: ios-prueba-resultados-${{ matrix.mac }}
         run: |
           {
             echo "commit: $GITHUB_SHA"
@@ -63,7 +69,7 @@ jobs:
             echo "simulador: ${{ steps.simulador.outcome }}"
           } > resultado/resumen.txt
           mkdir /tmp/pub && cp -r resultado/. /tmp/pub/ && cd /tmp/pub
-          git init -q && git checkout -q -b ios-prueba-resultados
+          git init -q && git checkout -q -b $RAMA
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -q -m "Resultado de la compilación ($GITHUB_SHA)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ios-prueba-resultados
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" $RAMA
