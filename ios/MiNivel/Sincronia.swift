@@ -84,9 +84,9 @@ final class Sincronia: ObservableObject {
         case let c: throw Aviso("El NAS ha contestado con el error \(c ?? 0).")
         }
     }
+}
 
-    struct Aviso: LocalizedError {
-        let errorDescription: String?
-        init(_ t: String) { errorDescription = t }
-    }
+struct Aviso: LocalizedError {
+    let errorDescription: String?
+    init(_ t: String) { errorDescription = t }
 }

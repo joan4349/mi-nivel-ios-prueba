@@ -52,4 +52,6 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: es.minivel.app.watchkitapp
         INFOPLIST_KEY_CFBundleDisplayName: Cumbre
         INFOPLIST_KEY_WKApplication: YES
-        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: es.minivel.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: YES

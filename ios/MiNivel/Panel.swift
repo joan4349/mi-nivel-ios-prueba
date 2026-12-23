@@ -74,6 +74,7 @@ struct Panel: View {
 final class Avisos: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        PuenteReloj.compartido.empezar()
         return true
     }
 

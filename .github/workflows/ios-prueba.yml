@@ -1,5 +1,5 @@
 # Compila la app en un Mac de GitHub, la prueba en un iPhone simulado y deja el instalable (Cumbre.ipa,
-# sin firmar) con las capturas y los registros en la rama «ios-prueba-resultados-<tipo de Mac>».
+# sin firmar) con las capturas y los registros en la rama «ios-prueba-resultados».
 name: Cumbre para iPhone
 on:
   workflow_dispatch:
@@ -13,12 +13,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   compilar:
-    # Dos tipos de Mac a la vez: a veces GitHub no tiene libres de uno de ellos (23-dic-2026).
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-26, macos-15-intel]
-    runs-on: ${{ matrix.mac }}
+    # macos-15 se queda sin máquinas libres (23-dic-2026: 15 minutos en cola y cancelado).
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +35,19 @@ jobs:
           codesign -f -s - --entitlements MiNivel/Cumbre.entitlements Payload/MiNivel.app
           codesign -d --entitlements - Payload/MiNivel.app > ../resultado/permisos.txt 2>&1
           zip -qry ../resultado/Cumbre.ipa Payload
+      - name: Instalable con la app del reloj dentro
+        id: reloj
+        if: steps.ipa.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project MiNivel.xcodeproj -scheme MiNivelReloj -configuration Release -destination 'generic/platform=watchOS' -derivedDataPath build-reloj build 2>&1 | tail -150 > ../resultado/reloj.log
+          mkdir -p Payload/MiNivel.app/Watch
+          cp -R build-reloj/Build/Products/Release-watchos/MiNivelReloj.app Payload/MiNivel.app/Watch/
+          codesign -f -s - Payload/MiNivel.app/Watch/MiNivelReloj.app
+          codesign -f -s - --entitlements MiNivel/Cumbre.entitlements Payload/MiNivel.app
+          zip -qry ../resultado/Cumbre-con-reloj.ipa Payload
       - name: Probar en el iPhone simulado
         id: simulador
         if: always()
@@ -57,19 +66,31 @@ jobs:
           foto 3-panel -direccion http://localhost:8000/ -abrirPanel YES -demo YES
           foto 4-sin-conexion -direccion http://localhost:8999/
           rm -f resultado/0-calentar.png
+      - name: Captura del reloj simulado
+        if: steps.reloj.outcome == 'success'
+        continue-on-error: true
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; xs=[x for k,v in sorted(d.items(), reverse=True) if 'watchOS' in k for x in v]; print(next((x for x in xs if 'Ultra' in x['name']), xs[0])['udid'])")
+          (cd ios && xcodebuild -project MiNivel.xcodeproj -scheme MiNivelReloj -destination "id=$UDID" -derivedDataPath build-rs build 2>&1 | tail -80 > ../resultado/reloj-simulador.log)
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" ios/build-rs/Build/Products/Debug-watchsimulator/MiNivelReloj.app
+          xcrun simctl launch "$UDID" es.minivel.app.watchkitapp -demo YES
+          sleep 15
+          xcrun simctl io "$UDID" screenshot resultado/5-reloj.png
       - name: Dejar el resultado en la rama de resultados
         if: always()
         env:
           TOKEN: ${{ github.token }}
-          RAMA: ios-prueba-resultados-${{ matrix.mac }}
         run: |
           {
             echo "commit: $GITHUB_SHA"
             echo "instalable: ${{ steps.ipa.outcome }}"
+            echo "con reloj: ${{ steps.reloj.outcome }}"
             echo "simulador: ${{ steps.simulador.outcome }}"
           } > resultado/resumen.txt
           mkdir /tmp/pub && cp -r resultado/. /tmp/pub/ && cd /tmp/pub
-          git init -q && git checkout -q -b $RAMA
+          git init -q && git checkout -q -b ios-prueba-resultados
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -q -m "Resultado de la compilación ($GITHUB_SHA)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" $RAMA
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ios-prueba-resultados

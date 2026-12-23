@@ -108,7 +108,10 @@ struct Salud {
         // Pulso cada 5 minutos, solo de los tres últimos días: pesa mucho.
         let tresDias = max(desde, cal.date(byAdding: .day, value: -2, to: hoy)!)
         for (momento, v) in try await coleccion(.heartRate, ppm, .discreteAverage, tresDias, DateComponents(minute: 5)) {
-            porFecha[Self.fecha(momento)]?.fc_muestras = (porFecha[Self.fecha(momento)]?.fc_muestras ?? []) + [Muestra(hora: Self.hora(momento), ppm: Int(v.rounded()))]
+            let f = Self.fecha(momento)
+            guard var d = porFecha[f] else { continue }
+            d.fc_muestras = (d.fc_muestras ?? []) + [Muestra(hora: Self.hora(momento), ppm: Int(v.rounded()))]
+            porFecha[f] = d
         }
         let lista = porFecha.values.filter { !$0.vacio }.sorted { $0.fecha < $1.fecha }
         return Envio(dias: lista, perfil: try? await perfil())
