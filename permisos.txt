@@ -1,0 +1,5 @@
+Executable=/Users/runner/work/mi-nivel-ios-prueba/mi-nivel-ios-prueba/ios/Payload/MiNivel.app/MiNivel
+[Dict]
+	[Key] com.apple.developer.healthkit
+	[Value]
+		[Bool] true

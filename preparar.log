@@ -1,0 +1,20 @@
+::warning::You are using macOS on Intel x86_64.%0AWe do not provide support for this platform (as-of September 2026, announced August 2025).%0A%0AApple have dropped Intel x86_64 support in macOS Golden Gate (27).%0AGitHub Actions are dropping macOS Intel x86_64 runners in 2027.%0AHomebrew is a non-profit project run entirely by volunteers, not employees.%0AIf the biggest companies in the world cannot support macOS Intel x86_64%0Aany longer, sadly neither can we.%0A%0AHomebrew no longer builds bottles for this configuration.%0AConsider MacPorts, which provides binary packages for this macOS version:%0A  https://www.macports.org
+
+[34m==>[0m [1mDownloading https://raw.githubusercontent.com/Homebrew/homebrew-core/a96624b97ecc9b9e113c3ffcfe053fcfcc556fea/Formula/x/xcodegen.rb[0m
+Already downloaded: /Users/runner/Library/Caches/Homebrew/downloads/5ded3f0cbdc4187d9579ef31a04f4bcda8c6cc2c9499f6e4019ba96a6b91cf97--xcodegen.rb
+[32m==>[0m [1mFetching downloads for: [32mxcodegen[39m[0m
+✔︎ API Source xcodegen.rb
+✔︎ Formula xcodegen (2.49.1)
+[34m==>[0m [1mswift package resolve --disable-sandbox[0m
+[34m==>[0m [1mswift build --disable-sandbox --configuration release --jobs 4[0m
+🍺  /usr/local/Cellar/xcodegen/2.49.1: 38 files, 10.2MB, built in 7 minutes
+
+This is a Tier 3 configuration:
+  [4mhttps://docs.brew.sh/Support-Tiers#tier-3[24m
+Please do not file Homebrew issues for problems specific to Tier 3.
+Ask the community on Homebrew Discussions:
+  [4mhttps://github.com/orgs/Homebrew/discussions[24m
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/runner/work/mi-nivel-ios-prueba/mi-nivel-ios-prueba/ios/MiNivel.xcodeproj
