@@ -13,11 +13,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   compilar:
-    # Varios tipos de Mac a la vez: el 23-dic-2026 las colas de GitHub tardaban más de 15 minutos y se cancelaban.
+    # macos-15 es el que tiene máquinas libres: el 23-dic-2026 las de macos-26 se cancelaban por falta de sitio y
+    # GitHub ya no admite macos-14. Se deja la lista para poder añadir otro si este falla.
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-26, macos-15, macos-14, macos-15-intel]
+        mac: [macos-15]
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
