@@ -1,0 +1,4 @@
+commit: a3d361be75a6a6d9e7c63798f8c22d2f06ba36c9
+instalable: success
+con reloj: success
+simulador: success
