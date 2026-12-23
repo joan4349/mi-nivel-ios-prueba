@@ -1,0 +1,2 @@
+import plistlib
+plistlib.dump({'WFWorkflowClientVersion':'3036.0.4.2','WFWorkflowMinimumClientVersion':900,'WFWorkflowMinimumClientVersionString':'900','WFWorkflowIcon':{'WFWorkflowIconStartColor':4282601983,'WFWorkflowIconGlyphNumber':59511},'WFWorkflowTypes':[],'WFWorkflowInputContentItemClasses':[],'WFWorkflowImportQuestions':[],'WFWorkflowHasShortcutInputVariables':False,'WFWorkflowActions':[{'WFWorkflowActionIdentifier':'is.workflow.actions.gettext','WFWorkflowActionParameters':{'WFTextActionText':'hola'}}]},open('Prueba.wflow','wb'),fmt=plistlib.FMT_BINARY)

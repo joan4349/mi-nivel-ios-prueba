@@ -1,0 +1,33 @@
+# Firma el atajo del iPhone en un Mac de GitHub y lo deja en la rama «atajo-resultado».
+name: Atajo de Salud
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['atajos/**', '.github/workflows/atajo.yml']
+permissions:
+  contents: write
+concurrency:
+  group: atajo
+  cancel-in-progress: true
+jobs:
+  firmar:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Firmar
+        run: |
+          mkdir -p r && cd atajos && python3 prueba.py
+          cp Prueba.wflow Prueba-sin.shortcut
+          sw_vers > ../r/registro.txt
+          shortcuts sign --mode anyone --input Prueba-sin.shortcut --output ../r/Prueba.shortcut >> ../r/registro.txt 2>&1 || echo "FALLA $?" >> ../r/registro.txt
+          ls -la ../r >> ../r/registro.txt; cat ../r/registro.txt
+      - name: Dejar el resultado
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd r && git init -q && git checkout -q -b atajo-resultado
+          git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -q -m "Resultado ($GITHUB_SHA)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" atajo-resultado
