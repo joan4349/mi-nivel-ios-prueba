@@ -1,5 +1,5 @@
-# Prueba de la fase 0: comprobar que la app de iPhone y la del reloj se compilan sin Mac.
-# El proyecto de Xcode se genera con XcodeGen a partir de este fichero (no se guarda en el repo).
+# App de prueba de Cumbre para iPhone y iPad. El proyecto de Xcode se genera con XcodeGen a partir de
+# este fichero (no se guarda en el repo). Sin firma: la pone el programa que la instala en el iPhone.
 name: MiNivel
 options:
   bundleIdPrefix: es.minivel
@@ -8,10 +8,9 @@ options:
     watchOS: "10.0"
 settings:
   base:
-    MARKETING_VERSION: "0.0.1"
+    MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
-    GENERATE_INFOPLIST_FILE: YES
     CODE_SIGNING_ALLOWED: NO
 targets:
   MiNivel:
@@ -19,11 +18,29 @@ targets:
     platform: iOS
     sources: [MiNivel]
     scheme: {}
+    info:
+      path: MiNivel/Info.plist
+      properties:
+        CFBundleDisplayName: Cumbre
+        CFBundleDevelopmentRegion: es
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [audio]
+        NSHealthShareUsageDescription: Para enseñarte cómo has dormido y tu recuperación. Los datos se quedan en este aparato.
+        NSCameraUsageDescription: Para hacer la foto de tu comida desde Cumbre.
+        NSMicrophoneUsageDescription: Para que puedas dictar en Cumbre.
+        NSPhotoLibraryAddUsageDescription: Para guardar una imagen de Cumbre en tus fotos.
+        # Solo para la página de prueba del simulador (localhost). La app real exige https.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: es.minivel.app
-        INFOPLIST_KEY_CFBundleDisplayName: Mi Nivel
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   MiNivelReloj:
     type: application
     platform: watchOS
@@ -31,7 +48,8 @@ targets:
     scheme: {}
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: es.minivel.app.watchkitapp
-        INFOPLIST_KEY_CFBundleDisplayName: Mi Nivel
+        INFOPLIST_KEY_CFBundleDisplayName: Cumbre
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES

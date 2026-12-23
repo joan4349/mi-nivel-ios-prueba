@@ -1,12 +1,11 @@
-# Fase 0 de la app nativa: ¿se puede compilar la app de iPhone y la del reloj sin tener un Mac?
-# Compila en un Mac de GitHub, hace una captura en un iPhone simulado y deja el resultado
-# (registros y captura) en la rama «ios-prueba-resultados» para poder leerlo desde fuera.
-name: iOS prueba (fase 0)
+# Compila la app en un Mac de GitHub, la prueba en un iPhone simulado y deja el instalable (Cumbre.ipa,
+# sin firmar) con las capturas y los registros en la rama «ios-prueba-resultados».
+name: Cumbre para iPhone
 on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['ios/**', '.github/workflows/ios-prueba.yml']
+    paths: ['ios/**', 'pruebas/**', '.github/workflows/ios-prueba.yml']
 permissions:
   contents: write
 concurrency:
@@ -15,7 +14,7 @@ concurrency:
 jobs:
   compilar:
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Preparar el proyecto
@@ -24,33 +23,35 @@ jobs:
           (xcodebuild -version; sw_vers) > resultado/entorno.txt 2>&1
           brew install xcodegen > resultado/preparar.log 2>&1 || true
           cd ios && xcodegen generate >> ../resultado/preparar.log 2>&1
-      - name: Compilar la app de iPhone
-        id: iphone
+      - name: Instalable para el iPhone
+        id: ipa
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project MiNivel.xcodeproj -scheme MiNivel -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build-ipa build 2>&1 | tail -150 > ../resultado/ipa.log
+          mkdir -p Payload && cp -R build-ipa/Build/Products/Release-iphoneos/MiNivel.app Payload/
+          # Firma vacía que solo declara el permiso de Salud, para que el instalador sepa que lo necesita.
+          codesign -f -s - --entitlements MiNivel/Cumbre.entitlements Payload/MiNivel.app
+          codesign -d --entitlements - Payload/MiNivel.app > ../resultado/permisos.txt 2>&1
+          zip -qry ../resultado/Cumbre.ipa Payload
+      - name: Probar en el iPhone simulado
+        id: simulador
+        if: always()
         run: |
           set -o pipefail
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          cd ios
-          xcodebuild -project MiNivel.xcodeproj -scheme MiNivel -destination "id=$UDID" -derivedDataPath build build 2>&1 | tail -150 > ../resultado/iphone.log
-      - name: Captura en el iPhone simulado
-        id: captura
-        if: steps.iphone.outcome == 'success'
-        continue-on-error: true
-        run: |
+          (cd ios && xcodebuild -project MiNivel.xcodeproj -scheme MiNivel -destination "id=$UDID" -derivedDataPath build build 2>&1 | tail -150 > ../resultado/simulador.log)
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory pruebas > /dev/null 2>&1 &
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" ios/build/Build/Products/Debug-iphonesimulator/MiNivel.app
-          xcrun simctl launch "$UDID" es.minivel.app
-          sleep 10
-          xcrun simctl io "$UDID" screenshot resultado/iphone.png
-      - name: Compilar la app del reloj
-        id: reloj
-        if: always()
-        continue-on-error: true
-        run: |
-          set -o pipefail
-          cd ios
-          xcodebuild -project MiNivel.xcodeproj -scheme MiNivelReloj -destination 'generic/platform=watchOS Simulator' -derivedDataPath build-reloj build 2>&1 | tail -150 > ../resultado/reloj.log
+          foto() { xcrun simctl terminate "$UDID" es.minivel.app 2>/dev/null || true; n=$1; shift; xcrun simctl launch "$UDID" es.minivel.app "$@"; sleep 12; xcrun simctl io "$UDID" screenshot "resultado/$n.png"; }
+          foto 0-calentar
+          foto 1-bienvenida
+          foto 2-web -direccion http://localhost:8000/
+          foto 3-panel -direccion http://localhost:8000/ -abrirPanel YES
+          foto 4-sin-conexion -direccion http://localhost:8999/
+          rm -f resultado/0-calentar.png
       - name: Dejar el resultado en la rama de resultados
         if: always()
         env:
@@ -58,12 +59,11 @@ jobs:
         run: |
           {
             echo "commit: $GITHUB_SHA"
-            echo "iphone: ${{ steps.iphone.outcome }}"
-            echo "captura: ${{ steps.captura.outcome }}"
-            echo "reloj: ${{ steps.reloj.outcome }}"
+            echo "instalable: ${{ steps.ipa.outcome }}"
+            echo "simulador: ${{ steps.simulador.outcome }}"
           } > resultado/resumen.txt
           mkdir /tmp/pub && cp -r resultado/. /tmp/pub/ && cd /tmp/pub
           git init -q && git checkout -q -b ios-prueba-resultados
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
-          git add -A && git commit -q -m "Resultado de la prueba de compilación ($GITHUB_SHA)"
+          git add -A && git commit -q -m "Resultado de la compilación ($GITHUB_SHA)"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ios-prueba-resultados

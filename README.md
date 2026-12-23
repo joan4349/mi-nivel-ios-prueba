@@ -1,7 +1,11 @@
 # mi-nivel-ios-prueba
 
-Prueba técnica: comprobar que una app vacía de iPhone y de Apple Watch se puede compilar en los
-Mac de GitHub, sin tener un Mac propio. No contiene datos personales ni la app real.
+App de prueba de Cumbre para iPhone y iPad, compilada en los Mac de GitHub sin tener un Mac propio.
+Repositorio público: aquí no hay datos personales, claves ni la dirección del servidor (se escribe en la
+app la primera vez que se abre).
 
-El resultado de cada compilación (registros y una captura del iPhone simulado) queda en la rama
-`ios-prueba-resultados`.
+- `ios/`: el código. La app enseña Cumbre a pantalla completa y añade lectura de Apple Salud (no sale del
+  aparato), un recordatorio diario, audio con la pantalla apagada y «Tengo 10 minutos» en Siri y Atajos.
+- `pruebas/`: página inventada para las capturas del simulador.
+- Cada cambio deja en la rama `ios-prueba-resultados` el instalable `Cumbre.ipa` (sin firmar), las
+  capturas y los registros.
