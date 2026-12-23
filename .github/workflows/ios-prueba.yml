@@ -13,8 +13,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   compilar:
-    # macos-15 se queda sin máquinas libres (23-dic-2026: 15 minutos en cola y cancelado).
-    runs-on: macos-26
+    # Varios tipos de Mac a la vez: el 23-dic-2026 las colas de GitHub tardaban más de 15 minutos y se cancelaban.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-15, macos-14, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -82,6 +86,7 @@ jobs:
         if: always()
         env:
           TOKEN: ${{ github.token }}
+          RAMA: ios-prueba-resultados-${{ matrix.mac }}
         run: |
           {
             echo "commit: $GITHUB_SHA"
@@ -90,7 +95,7 @@ jobs:
             echo "simulador: ${{ steps.simulador.outcome }}"
           } > resultado/resumen.txt
           mkdir /tmp/pub && cp -r resultado/. /tmp/pub/ && cd /tmp/pub
-          git init -q && git checkout -q -b ios-prueba-resultados
+          git init -q && git checkout -q -b "$RAMA"
           git config user.name "github-actions" && git config user.email "github-actions@users.noreply.github.com"
           git add -A && git commit -q -m "Resultado de la compilación ($GITHUB_SHA)"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ios-prueba-resultados
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RAMA"
